@@ -65,6 +65,19 @@ try {
   eval(dataContent);
   const data = window.PONT_DATA;
   if (data && data.tasks) {
+    // Smooth export contract: ERP sampled every 4 ms (251 points), ROI every 10 ms.
+    const td = data.tasks.flanker && data.tasks.flanker.erp.p_default.control_td;
+    if (td && td.times) {
+      assert(td.times.length === 251, `ERP has 251 time bins (got ${td.times.length})`);
+      assert(Math.abs((td.times[1] - td.times[0]) - 4) < 1e-9, 'ERP bin width is 4 ms');
+      assert(td.times[0] === -200 && td.times[td.times.length - 1] === 800, 'ERP range is -200..800 ms');
+    }
+    const src = data.tasks.flanker.source.p_default.control_td;
+    if (src && src.contrast && src.contrast.frames) {
+      const fr = src.contrast.frames;
+      assert(fr.length === 101, `ROI has 101 frames (got ${fr.length})`);
+      assert(Math.abs((fr[1].t - fr[0].t) - 10) < 1e-9, 'ROI frame width is 10 ms');
+    }
     let cellsChecked = 0;
     for (const [taskKey, taskData] of Object.entries(data.tasks)) {
       if (taskData.cellN) {
