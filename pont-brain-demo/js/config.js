@@ -104,13 +104,13 @@ window.PONT_CONFIG = {
         "When you see the stop signal, you must hold back and NOT press anything!"
       ],
       plainConditions: {
-        stop_success: "Stopped in time",
-        stop_failed: "Couldn't stop in time"
+        go: "Go arrow (press)",
+        stop: "Stop arrow (hold back)"
       },
-      contrast: "stop_failed − stop_success",
-      contrastA: "stop_failed",
-      contrastB: "stop_success",
-      plainContrast: "Could not stop − Stopped successfully",
+      contrast: "stop − go (arrow locked)",
+      contrastA: "stop",
+      contrastB: "go",
+      plainContrast: "Stop arrow − Go arrow",
       timelinePhases: [
         {label: "Seeing the arrow", ms: "0–150 ms", color: "#4dd0e1"},
         {label: "Stop signal appears", ms: "150–300 ms", color: "#ff8a65"},

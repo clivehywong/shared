@@ -505,6 +505,24 @@ html, body {
   color: var(--text);
   border: 1px solid var(--card-border);
 }
+.source-select-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-dim);
+}
+.source-select-label select {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-family: var(--font-main);
+  max-width: 230px;
+  min-height: 40px;
+}
 .phase-chips {
   display: flex; justify-content: center; gap: 8px;
   flex-wrap: wrap;

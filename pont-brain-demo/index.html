@@ -99,6 +99,9 @@
             </div>
             <div class="phase-chips" id="phase-chips"></div>
             <div class="erp-controls">
+              <label class="source-select-label" for="erp-source-select">Source:
+                <select id="erp-source-select" onchange="setErpSource(this.value)"></select>
+              </label>
               <button id="btn-play" onclick="togglePlay()">▶ Play</button>
               <button class="secondary" id="btn-reset-time" onclick="setScrubTime(-200)">Reset</button>
             </div>

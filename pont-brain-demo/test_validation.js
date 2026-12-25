@@ -72,6 +72,17 @@ try {
       assert(Math.abs((td.times[1] - td.times[0]) - 4) < 1e-9, 'ERP bin width is 4 ms');
       assert(td.times[0] === -200 && td.times[td.times.length - 1] === 800, 'ERP range is -200..800 ms');
     }
+    // Selectable source metadata and SST condition curves.
+    if (td.sources) {
+      assert(!!td.sources.N2, 'Flanker has selectable N2 sensor cluster');
+      assert(!!td.sources.P3, 'Flanker has selectable P3 sensor cluster');
+      assert(td.sources.N2.contrast && td.sources.N2.contrast.mean.length === 251, 'N2 contrast has 251 points');
+    }
+    assert(Array.isArray(data.tasks.flanker.featureSpecs) && data.tasks.flanker.featureSpecs.length >= 2, 'Feature specs exported for source selector');
+    assert(data.tasks.flanker.showcaseRois.includes('Salience.ACC'), 'ACC available as source ROI');
+    const sst = data.tasks.sst_stim.erp.p_default.control_td;
+    assert(sst.go && sst.go.mean && sst.stop && sst.stop.mean, 'SST has both Go and Stop condition curves');
+
     const src = data.tasks.flanker.source.p_default.control_td;
     if (src && src.contrast && src.contrast.frames) {
       const fr = src.contrast.frames;

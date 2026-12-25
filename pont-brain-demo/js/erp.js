@@ -8,6 +8,7 @@ var ERP_SHORT_LABELS = {
   incongruent: 'Opposite arrows',
   stop_success: 'Stopped in time',
   stop_failed: 'Could not stop',
+  stop: 'Stop arrow',
   go: 'Go (press)',
   nogo: 'No-Go (hold back)',
   star_found: 'Found star',
@@ -16,13 +17,52 @@ var ERP_SHORT_LABELS = {
 var ERP_CONTRAST_SHORT = {
   flanker: 'Opposite − Same',
   stroop: 'Tricky position − Expected',
-  sst: 'Could not stop − Stopped',
+  sst: 'Stop − Go',
   gemcpt: 'Hold back − Press',
   swm: 'Star − Empty'
 };
 
 function initERP() {
   updateERP();
+}
+
+function getErpViewData(taskData, currentGroup, sourceKey) {
+  if (!taskData || !taskData.erp || !taskData.erp.p_default) return null;
+  const profile = taskData.erp.p_default;
+  const groupData = profile[currentGroup];
+  if (!groupData) return null;
+
+  if (sourceKey === 'primary') {
+    return {
+      groupData,
+      isRoi: false,
+      times: groupData.times || [],
+      sourceLabel: `Sensor primary cluster (${taskData.primaryCluster || 'primary'})`,
+    };
+  }
+  if (sourceKey.startsWith('sensor:')) {
+    const cname = sourceKey.slice('sensor:'.length);
+    const clusterData = groupData.sources && groupData.sources[cname];
+    if (!clusterData) return null;
+    return {
+      groupData: clusterData,
+      isRoi: false,
+      times: groupData.times || [],
+      sourceLabel: `Sensor ${cname} cluster`,
+    };
+  }
+  if (sourceKey.startsWith('roi:')) {
+    const rname = sourceKey.slice('roi:'.length);
+    const srcGroup = taskData.source && taskData.source.p_default && taskData.source.p_default[currentGroup];
+    if (!srcGroup) return null;
+    return {
+      groupData: srcGroup,
+      isRoi: true,
+      roiName: rname,
+      sourceLabel: `CONN ROI: ${PONT_CONFIG.roiPlainNames[rname] || rname}`,
+    };
+  }
+  return null;
 }
 
 function updateERP() {
@@ -38,29 +78,37 @@ function updateERP() {
 
   const data = window.PONT_DATA;
   const taskData = data && data[(PONT_CONFIG.dataKeyMap[currentTask] || currentTask)];
-  const erp = taskData && taskData.erp;
   const task = PONT_CONFIG.tasks[currentTask];
-
-  if (!erp || !erp.p_default || !erp.p_default[currentGroup]) {
-    // No data: draw placeholder
+  const view = getErpViewData(taskData, currentGroup, currentErpSource);
+  if (!view) {
     drawPlaceholderERP(svg, W, H, margin, plotW, plotH, task);
     return;
   }
 
-  const profile = erp.p_default;
-  const groupData = profile[currentGroup];
-  const times = groupData.times || [];
-  if (times.length === 0) {
-    drawPlaceholderERP(svg, W, H, margin, plotW, plotH, task);
-    return;
+  // Build condition series for either sensor cluster data or a selected CONN ROI.
+  let times = [];
+  const condData = {};
+  if (view.isRoi) {
+    for (const cond of [task.contrastB, task.contrastA, 'contrast']) {
+      const frames = view.groupData[cond] && view.groupData[cond].frames;
+      if (frames && frames.length) {
+        condData[cond] = {
+          mean: frames.map(f => f.roi_dspm[view.roiName]),
+        };
+        if (!times.length) times = frames.map(f => f.t);
+      }
+    }
+  } else {
+    times = view.times || view.groupData.times || [];
+    for (const cond of [task.contrastB, task.contrastA, 'contrast']) {
+      if (view.groupData[cond]) condData[cond] = view.groupData[cond];
+    }
   }
 
-  // Only the two primary task conditions plus their contrast (avoid distracting
-  // error-condition artifacts and keep the public display focused).
   const conds = [task.contrastB, task.contrastA, 'contrast'].filter(
-    k => k && groupData[k] && groupData[k].mean
+    k => k && condData[k] && condData[k].mean
   );
-  if (conds.length === 0) {
+  if (times.length === 0 || conds.length === 0) {
     drawPlaceholderERP(svg, W, H, margin, plotW, plotH, task);
     return;
   }
@@ -68,7 +116,7 @@ function updateERP() {
   // Compute y range
   let yMin = -5, yMax = 5;
   for (const cond of conds) {
-    const d = groupData[cond];
+    const d = condData[cond];
     if (d && d.mean) {
       const mn = Math.min(...d.mean);
       const mx = Math.max(...d.mean);
@@ -83,6 +131,9 @@ function updateERP() {
 
   function t2x(t) { return margin.left + (t - erpTimeRange[0]) / (erpTimeRange[1] - erpTimeRange[0]) * plotW; }
   function y2y(v) { return margin.top + plotH - (v - yMin) / (yMax - yMin) * plotH; }
+
+  // Show which source the ERP curves are displaying.
+  svg.appendChild(makeText(margin.left, margin.top + 12, view.sourceLabel, 11, '#9aa7c7'));
 
   // Grid lines
   for (let t = -200; t <= 800; t += 200) {
@@ -118,7 +169,7 @@ function updateERP() {
   // Draw condition curves
   const colors = ['#4dd0e1', '#ffb74d', '#80cbc4', '#b39ddb', '#ff8a65'];
   conds.forEach((cond, ci) => {
-    const d = groupData[cond];
+    const d = condData[cond];
     if (!d || !d.mean) return;
     const color = colors[ci % colors.length];
     const plainName = cond === 'contrast'

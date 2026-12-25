@@ -4,6 +4,7 @@
 var currentScreen = 'landing';
 var currentTask = null;
 var currentGroup = 'control_td';
+var currentErpSource = 'primary';
 var currentScrubMs = -200;
 var isPlaying = false;
 var playInterval = null;
@@ -19,6 +20,7 @@ function init() {
   buildAbilityGrid();
   buildTimeline();
   buildPhaseChips();
+  buildErpSourceOptions();
   initBrain();
   initERP();
   resetAutoHome();
@@ -66,6 +68,8 @@ function goHome() {
 
 function goTask(taskKey) {
   currentTask = taskKey;
+  currentErpSource = 'primary';
+  buildErpSourceOptions();
   const task = PONT_CONFIG.tasks[taskKey];
   if (!task) return;
   document.getElementById('task-ability-title').textContent = task.abilityTitle;
@@ -150,6 +154,40 @@ function jumpToPhase(preset) {
   document.querySelectorAll('.phase-chip').forEach((c, i) => {
     c.classList.toggle('active', c.textContent === preset.label);
   });
+}
+
+// ===== ERP source selector =====
+function buildErpSourceOptions() {
+  const sel = document.getElementById('erp-source-select');
+  if (!sel) return;
+  const taskKey = currentTask || 'flanker';
+  const data = window.PONT_DATA || {};
+  const td = data[(PONT_CONFIG.dataKeyMap[taskKey] || taskKey)] || {};
+  const primary = td.primaryCluster || 'primary';
+  const specs = td.featureSpecs || [];
+  const rois = (td.showcaseRois && td.showcaseRois.length ? td.showcaseRois : (td.roiNames || []).slice(0, 4));
+
+  sel.innerHTML = '';
+  const addOpt = (value, label) => {
+    const o = document.createElement('option');
+    o.value = value;
+    o.textContent = label;
+    sel.appendChild(o);
+  };
+  addOpt('primary', `Primary sensor cluster (${primary})`);
+  specs.forEach(spec => {
+    const chs = (spec.channels || []).join(', ');
+    addOpt(`sensor:${spec.name}`, `Sensor ${spec.name} (${chs})`);
+  });
+  rois.forEach(rn => {
+    addOpt(`roi:${rn}`, `Source ROI: ${PONT_CONFIG.roiPlainNames[rn] || rn}`);
+  });
+  sel.value = currentErpSource;
+}
+
+function setErpSource(value) {
+  currentErpSource = value || 'primary';
+  updateERP();
 }
 
 // ===== Group toggle =====
