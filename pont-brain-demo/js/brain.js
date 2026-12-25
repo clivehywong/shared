@@ -37,6 +37,9 @@ function initBrain() {
 
   brainScene = new THREE.Scene();
   brainCamera = new THREE.PerspectiveCamera(45, w / h, 0.1, 1000);
+  // Anatomical convention: +Z is superior. Without this, Three.js uses Y-up
+  // and makes the anterior direction appear as the top of the brain.
+  brainCamera.up.set(0, 0, 1);
   brainCamera.position.set(0, 0, 350);
 
   // Lights
@@ -115,6 +118,14 @@ function setupBrainControls(canvas) {
       const y = this.distance * Math.sin(this.phi);
       const z = this.distance * Math.cos(this.theta) * Math.cos(this.phi);
       brainCamera.position.set(x, y, z);
+      // Keep anatomical +Z as up except when looking nearly straight down/up
+      // the Z axis (where Z-up would be parallel to the viewing direction).
+      const zDominant = Math.abs(Math.cos(this.theta) * Math.cos(this.phi)) > 0.95;
+      if (zDominant) {
+        brainCamera.up.set(0, 1, 0);
+      } else {
+        brainCamera.up.set(0, 0, 1);
+      }
       brainCamera.lookAt(target);
     }
   };
