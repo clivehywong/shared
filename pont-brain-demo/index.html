@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Brain Powers - How Children's Brains Think</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="staff-exit" title="Staff exit"></div>
+  <div id="app">
+    <!-- Top bar -->
+    <div class="topbar">
+      <div style="display:flex;align-items:center;">
+        <span class="logo">🧠 Brain Powers</span>
+        <span class="subtitle">How children's brains think, focus, and stop — measured with EEG</span>
+      </div>
+      <button class="btn-home" id="btn-home" style="display:none;" onclick="goHome()">⌂ Home</button>
+    </div>
+
+    <!-- Screens container -->
+    <div class="screens" id="screens">
+      <!-- ===== LANDING ===== -->
+      <div class="screen active" id="screen-landing">
+        <div class="hero">
+          <h1>Discover How Your Brain Works</h1>
+          <p class="subtitle">Children's brains work in milliseconds — and we can measure it with a special cap called EEG. Pick a brain power to explore!</p>
+        </div>
+        <div class="ability-grid" id="ability-grid"></div>
+        <div class="bottom-info">
+          <button onclick="showEEGModal()">🧠 What is EEG?</button>
+          <button onclick="showGroupsModal()">👥 About the two groups</button>
+        </div>
+      </div>
+
+      <!-- ===== TASK ===== -->
+      <div class="screen" id="screen-task">
+        <div class="task-header">
+          <h2 id="task-ability-title"></h2>
+          <span class="game-tag" id="task-game-name"></span>
+        </div>
+        <div class="task-body">
+          <div class="task-left">
+            <div class="how-to-play">
+              <h3>How to play</h3>
+              <ol id="task-steps"></ol>
+            </div>
+          </div>
+          <div class="task-right">
+            <div class="screen-cap-area" id="screen-cap-area">
+              <div class="placeholder" id="cap-placeholder">
+                <span class="icon">🎮</span>
+                <span>Game screen pictures will appear here</span>
+              </div>
+              <img id="cap-image" style="display:none;" alt="Task screenshot">
+            </div>
+            <div class="cap-nav" id="cap-nav" style="display:none;">
+              <button onclick="prevCap()">‹</button>
+              <div class="cap-dots" id="cap-dots"></div>
+              <button onclick="nextCap()">›</button>
+            </div>
+          </div>
+        </div>
+        <div class="timeline-band">
+          <h4>What the EEG records (timing in milliseconds)</h4>
+          <div class="timeline-track" id="timeline-track"></div>
+        </div>
+        <div class="cta-row">
+          <button class="btn-cta" id="btn-see-findings" onclick="goFindings()">See the brain response →</button>
+        </div>
+      </div>
+
+      <!-- ===== FINDINGS ===== -->
+      <div class="screen" id="screen-findings">
+        <div class="findings-header">
+          <h2 id="findings-title"></h2>
+          <div class="group-toggle" id="group-toggle">
+            <button data-group="control_td" class="active" onclick="setGroup('control_td')">Typically developing</button>
+            <button data-group="clinical" onclick="setGroup('clinical')">Clinical group</button>
+            <button data-group="compare" onclick="setGroup('compare')">Compare</button>
+          </div>
+        </div>
+        <div class="findings-body">
+          <div class="brain-panel">
+            <canvas id="brain-canvas"></canvas>
+            <div class="brain-controls">
+              <button onclick="brainView('side')">Side view</button>
+              <button onclick="brainView('front')">Front view</button>
+              <button onclick="brainView('top')">Top view</button>
+              <button onclick="brainView('reset')">Reset view</button>
+            </div>
+            <div class="brain-legend" id="brain-legend">
+              <span>← Drag to rotate · Pinch to zoom →</span>
+            </div>
+          </div>
+          <div class="erp-panel">
+            <div class="erp-chart-area">
+              <svg id="erp-svg" viewBox="0 0 480 320"></svg>
+            </div>
+            <div class="phase-chips" id="phase-chips"></div>
+            <div class="erp-controls">
+              <button id="btn-play" onclick="togglePlay()">▶ Play</button>
+              <button class="secondary" id="btn-reset-time" onclick="setScrubTime(-200)">Reset</button>
+            </div>
+          </div>
+        </div>
+        <div class="takeaway-card" id="takeaway-card">
+          <h4>What does this mean?</h4>
+          <p id="takeaway-text"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: What is EEG -->
+  <div class="modal-overlay" id="modal-eeg">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal('modal-eeg')">✕</button>
+      <h3>What is EEG?</h3>
+      <p>EEG stands for <strong>electroencephalography</strong> — a safe, painless way to measure the brain's electrical activity.</p>
+      <div class="highlight">
+        <p>We put a soft cap on the child's head with <strong>32 tiny sensors</strong>. These sensors pick up very small electrical signals (measured in <strong>microvolts</strong>, written as µV — that's one-millionth of a volt!) that the brain naturally produces when it's working.</p>
+      </div>
+      <div class="two-col">
+        <div class="info-card">
+          <h5>Safe & Painless</h5>
+          <p>The cap just listens — it doesn't send any signals into the brain. Children wear it comfortably while playing games on a computer.</p>
+        </div>
+        <div class="info-card">
+          <h5>Super Fast</h5>
+          <p>EEG can measure brain activity every millisecond (1,000 times per second). This lets us see exactly when the brain reacts to something — in less than a second!</p>
+        </div>
+      </div>
+      <p>When children play thinking games (like the ones you can try here), the EEG shows us <strong>how the brain responds</strong> to pictures, conflicts, stop signals, and memories — all in real time.</p>
+      <div class="highlight">
+        <p>We measure brain responses over about <strong>800 milliseconds</strong> (less than a second) after each picture appears. That's why you see brain wave curves with time from −200 ms (before the picture) to +800 ms (after the picture).</p>
+      </div>
+      <p>The glowing blobs on the 3D brain show where in the brain these signals are strongest at any moment.</p>
+    </div>
+  </div>
+
+  <!-- Modal: About the groups -->
+  <div class="modal-overlay" id="modal-groups">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal('modal-groups')">✕</button>
+      <h3>About the two groups of children</h3>
+      <div class="two-col">
+        <div class="info-card">
+          <h5>Typically developing</h5>
+          <p>Children from the general community attending regular school programs. These are the children whose brain activity you'd expect to see in most kids their age.</p>
+        </div>
+        <div class="info-card">
+          <h5>Clinical group</h5>
+          <p>Children referred for clinical assessment. They have a mix of strengths and challenges — this is NOT one single diagnosis. Each child is unique, and we study them as a group to look for patterns.</p>
+        </div>
+      </div>
+      <p>We compare how these two groups' brains respond during thinking games. Some brain responses are very similar between groups. Others may show differences — and that's what we're studying.</p>
+      <div class="highlight">
+        <p><strong>Important note:</strong> The findings shown here use group averages. Every child's brain is different, and group averages don't tell us about any individual child. Some differences between groups are still being studied, and we label those clearly when we show them.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auto-home toast -->
+  <div id="auto-home-toast">Touch anywhere to keep exploring</div>
+
+  <!-- Scripts (classic, no modules — works on file://) -->
+  <script src="js/config.js"></script>
+  <script src="data/pont_data.js"></script>
+  <script src="data/pont_brain_mesh.js"></script>
+  <script src="lib/three.min.js"></script>
+  <script src="js/brain.js"></script>
+  <script src="js/erp.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

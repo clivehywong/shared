@@ -1,0 +1,105 @@
+================================================================================
+PONT BRAIN POWERS - STAFF GUIDE (Public Touch-Screen Demo)
+================================================================================
+
+QUICK START
+-----------
+1. Double-click `start_kiosk.bat` to launch in fullscreen kiosk mode.
+2. If that doesn't work, double-click `index.html` directly in Edge or Chrome.
+3. The app works 100% offline - no internet needed, no Python, no server.
+
+REQUIREMENTS
+------------
+- Windows PC with Microsoft Edge or Google Chrome (pre-installed on most PCs)
+- Touch screen monitor (landscape 16:9, any resolution from 1366×768 to 4K)
+- USB drive or local folder with these files
+
+EXITING KIOSK MODE
+------------------
+- Triple-tap the top-right corner 3 times within 1.5 seconds, OR
+- Press Ctrl+Alt+Q on the keyboard (if keyboard is attached)
+
+AUTO-HOME TIMER
+---------------
+- After 90 seconds of no touch, a warning appears.
+- After 15 more seconds, the app returns to the landing page automatically.
+- Any touch resets the timer.
+
+ADDING GAME SCREENSHOTS (SCREEN CAPS)
+-------------------------------------
+The demo shows placeholder images until you add real game screenshots.
+
+To add your own screenshots:
+1. Copy your PNG/JPG files into the appropriate folder:
+   - assets/screens/flanker/    (Flanker game screenshots)
+   - assets/screens/stroop/     (Spatial Stroop game screenshots)
+   - assets/screens/sst/        (Stop-Signal game screenshots)
+   - assets/screens/gemcpt/     (Go/No-Go game screenshots)
+   - assets/screens/swm/        (Working Memory game screenshots)
+
+2. Name them in order: 01.png, 02.png, 03.png (or 01.jpg, 02.jpg, etc.)
+   - Multiple images per task create a swipeable gallery
+   - Images are auto-detected on page load (no code changes needed)
+
+3. Recommended: 800×600 or 1024×768 PNG files (any size works, they auto-fit)
+
+CHANGING TEXT / WORDING
+-----------------------
+Edit `js/config.js` in any text editor (Notepad, VS Code, etc.):
+- Ability card titles: search for `abilityTitle`
+- Game instructions: search for `steps` under each task
+- Group descriptions: search for `groups` section
+- Takeaway text: search for `takeawayTD` and `takeawayClinical`
+- Plain condition names: search for `plainConditions`
+
+WINDOWS DISPLAY SETTINGS (recommended for touch kiosk)
+------------------------------------------------------
+1. Settings > System > Display > Scale: set to 100% or 125%
+2. Settings > System > Power & sleep: set screen timeout to "Never"
+3. Settings > Devices > Typing > touch keyboard: turn OFF
+4. Settings > Ease of Access > Keyboard: turn OFF Sticky Keys
+5. Optional: Set Chrome/Edge to open this page on startup
+
+BROWSER FLAGS (already in start_kiosk.bat)
+------------------------------------------
+--kiosk                    Fullscreen, no address bar, no tabs
+--touch-events=enabled     Ensure touch gestures work
+--disable-features=TouchpadOverscrollHistoryNavigation
+
+DATA FILES
+----------
+- `data/pont_data.js` - Contains all group-aggregate ERP curves, ROI time courses,
+  and brain mesh data. This is generated from verified analysis caches.
+- `lib/three.min.js` - Three.js 3D rendering library (vendored locally)
+- All data is group-level averages only. No individual subject data.
+
+PRIVACY & ETHICS
+----------------
+- Only group-level averages are shown (minimum 10 subjects per cell)
+- No individual child data or IDs appear anywhere
+- Group labels are explained in plain, non-stigmatizing language
+- Differences between groups are labeled as confirmed or exploratory
+
+TROUBLESHOOTING
+---------------
+Q: The brain looks empty / no glowing blobs
+A: The brain mesh data may not have loaded. Check that `data/pont_data.js` exists
+   and `lib/three.min.js` is present. The app works offline.
+
+Q: Touch gestures not working on the brain
+A: Make sure you're using Edge or Chrome (not Firefox or Internet Explorer).
+   The `--touch-events=enabled` flag is in start_kiosk.bat.
+
+Q: Screen caps not showing
+A: Check that image files are in the right folder with correct names (01.png, etc.)
+   PNG, JPG, JPEG, and WebP formats are supported.
+
+Q: App returns to home by itself
+A: This is the auto-home timer (90 seconds of inactivity). Touch the screen to
+   keep exploring. The timeout is configurable in `js/config.js`.
+
+Q: Text looks too small / too large on 4K screen
+A: The app auto-scales. Try Windows display scaling at 100% or 125%.
+
+For technical support, contact the PONT research team.
+================================================================================
