@@ -28,7 +28,10 @@ function initBrain() {
   const w = canvas.clientWidth || 600;
   const h = canvas.clientHeight || 400;
   brainRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  brainRenderer.setSize(w, h);
+  // Do NOT let Three.js pin the canvas to an inline 600x400 style. The findings
+  // panel is wider on landscape touch displays; resize to the real panel later.
+  brainRenderer.setSize(w, h, false);
+  canvas.style.width = '100%';
   brainRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   brainRenderer.setClearColor(0x0b1026, 0.0);
 
@@ -60,17 +63,38 @@ function initBrain() {
   }
   animate();
 
-  // Handle resize
-  window.addEventListener('resize', () => {
-    const nw = canvas.clientWidth, nh = canvas.clientHeight;
-    if (nw > 0 && nh > 0) {
-      brainRenderer.setSize(nw, nh);
-      brainCamera.aspect = nw / nh;
-      brainCamera.updateProjectionMatrix();
-    }
-  });
+  // Handle resize using the actual canvas/panel dimensions (never a fixed
+  // 600x400 fallback, which would shift the brain left of the panel center).
+  window.addEventListener('resize', resizeBrainRenderer);
+  resizeBrainRenderer();
 
   console.log('[PONT] Brain renderer initialized');
+}
+
+function resizeBrainRenderer() {
+  if (!brainRenderer || !brainCamera) return;
+  const canvas = document.getElementById('brain-canvas');
+  if (!canvas) return;
+  const panel = canvas.closest('.brain-panel') || canvas.parentElement;
+  const panelRect = panel.getBoundingClientRect();
+  const controls = panel.querySelector('.brain-controls');
+  const legend = panel.querySelector('.brain-legend');
+  const reserved =
+    (controls ? controls.getBoundingClientRect().height : 0) +
+    (legend ? legend.getBoundingClientRect().height : 0);
+
+  let w = Math.floor(panelRect.width - 2);
+  let h = Math.floor(panelRect.height - reserved - 2);
+  // During initial hidden layout, use a sensible fallback until findings is shown.
+  if (w <= 0 || h <= 0) { w = 600; h = 400; }
+  w = Math.max(1, w);
+  h = Math.max(1, h);
+
+  canvas.style.width = '100%';
+  canvas.style.height = `${h}px`;
+  brainRenderer.setSize(w, h, false);
+  brainCamera.aspect = w / h;
+  brainCamera.updateProjectionMatrix();
 }
 
 function setupBrainControls(canvas) {

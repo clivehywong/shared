@@ -49,6 +49,7 @@ function showScreen(name) {
   currentScreen = name;
   document.getElementById('btn-home').style.display = name === 'landing' ? 'none' : 'block';
   if (name === 'findings') {
+    if (typeof resizeBrainRenderer === 'function') resizeBrainRenderer();
     updateBrainVisibility(true);
     updateERP();
     updateTakeaway();
