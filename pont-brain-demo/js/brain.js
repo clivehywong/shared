@@ -100,7 +100,9 @@ function resizeBrainRenderer() {
 function setupBrainControls(canvas) {
   let isDragging = false;
   let lastX = 0, lastY = 0;
-  let theta = 0.0, phi = 0.0;
+  // Default to an anatomical side (lateral) view, not a top-down view.
+  let theta = Math.PI / 2;
+  let phi = 0.0;
   let distance = 280;
   let target = new THREE.Vector3(0, 0, 0);
   let pointers = new Map();
@@ -406,16 +408,19 @@ function brainView(view) {
       brainControls.phi = 0;
       break;
     case 'front':
+      // Anterior view (looking from the front, +Y in surface RAS)
+      brainControls.theta = 0;
+      brainControls.phi = Math.PI / 2;
+      break;
+    case 'top':
+      // Superior view (looking from above, +Z in surface RAS)
       brainControls.theta = 0;
       brainControls.phi = 0;
       break;
-    case 'top':
-      brainControls.theta = 0;
-      brainControls.phi = Math.PI / 2.2;
-      break;
     case 'reset':
-      brainControls.theta = 0.3;
-      brainControls.phi = 0.2;
+      // Restore default lateral view
+      brainControls.theta = Math.PI / 2;
+      brainControls.phi = 0;
       brainControls.distance = 280;
       break;
   }
